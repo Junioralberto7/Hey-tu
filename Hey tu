@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Báñate — Animación</title>
+  <style>
+    :root{--bg1:#0f172a;--bg2:#071033;--accent1:#79ffe1;--accent2:#7b61ff}
+    html,body{height:100%;margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,'Helvetica Neue',Arial}
+    body{display:grid;place-items:center;background:radial-gradient(1000px 500px at 10% 10%, rgba(123,97,255,0.12), transparent 8%), radial-gradient(800px 400px at 90% 90%, rgba(121,255,225,0.06), transparent 10%), linear-gradient(180deg,var(--bg1),var(--bg2));color:#fff}
+    .stage{display:flex;gap:1rem;align-items:center;flex-direction:column}
+    .bubble{position:relative;padding:1.6rem 2.4rem;border-radius:28px;background:linear-gradient(135deg,rgba(255,255,255,0.03),rgba(255,255,255,0.01));backdrop-filter: blur(6px);box-shadow:0 10px 30px rgba(2,6,23,0.6);transform-origin:center;animation:pop 1.6s ease-in-out infinite}
+    @keyframes pop{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-12px) scale(1.03)}}
+    .text{font-size:clamp(48px,12vw,160px);font-weight:800;letter-spacing:-0.02em;display:inline-block;line-height:1}
+    .text .char{display:inline-block;transform-origin:center;filter:drop-shadow(0 10px 30px rgba(123,97,255,0.12));
+      animation:wave 1.1s cubic-bezier(.2,.9,.2,.9) infinite both;
+    }
+    @keyframes wave{0%{transform:translateY(0) rotate(0) scale(1)}40%{transform:translateY(-18px) rotate(-6deg) scale(1.02)}70%{transform:translateY(6px) rotate(4deg) scale(0.99)}100%{transform:translateY(0) rotate(0) scale(1)}}
+    /* color gradient that moves */
+    .text{background:linear-gradient(90deg,var(--accent1),var(--accent2),#ff66b3);-webkit-background-clip:text;background-clip:text;color:transparent;background-size:200% 100%;animation:slideColor 3s linear infinite}
+    @keyframes slideColor{0%{background-position:0% 50%}100%{background-position:100% 50%}}
+    /* small shimmer */
+    .shine{position:absolute;inset:0;border-radius:28px;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.06),transparent);mix-blend-mode:screen;opacity:0.8;transform:translateX(-120%);animation:shimmer 3.2s linear infinite}
+    @keyframes shimmer{0%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+    /* pulse ring */
+    .pulse{position:absolute;inset:auto auto -40px -40px;border-radius:50%;width:calc(100% + 80px);height:calc(100% + 80px);filter:blur(30px);opacity:0.28;background:radial-gradient(circle at 30% 40%,var(--accent1),transparent 30%),radial-gradient(circle at 70% 60%,var(--accent2),transparent 30%);animation:fade 2.4s ease-in-out infinite}
+    @keyframes fade{0%{opacity:0.18}50%{opacity:0.38;transform:scale(1.02)}100%{opacity:0.18}}
+    /* tiny instruction */
+    .hint{font-size:12px;opacity:0.6;margin-top:8px}
+    /* accessible focus */
+    .bubble:focus{outline:3px solid rgba(123,97,255,0.25)}
+  </style>
+</head>
+<body>
+  <main class="stage">
+    <div class="bubble" tabindex="0" role="img" aria-label="Texto animado que dice báñate">
+      <div class="pulse" aria-hidden="true"></div>
+      <div class="text" id="texto">báñate</div>
+      <div class="shine" aria-hidden="true"></div>
+    </div>
+    <div class="hint">Haz click o presiona Tab para reiniciar la animación</div>
+  </main>
+
+  <script>
+    // Divide each grapheme (character) into a span so we can animate with delays.
+    const textEl = document.getElementById('texto');
+    const text = textEl.textContent.trim();
+    textEl.innerHTML = '';
+    // use simple split — for "báñate" this works fine. If you want full unicode grapheme support, use Intl.Segmenter.
+    const chars = Array.from(text);
+    chars.forEach((ch,i)=>{
+      const span = document.createElement('span');
+      span.className = 'char';
+      span.style.animationDelay = (i * 0.08) + 's';
+      span.textContent = ch;
+      textEl.appendChild(span);
+    });
+
+    // when user interacts, briefly restart the animation for fun.
+    const bubble = document.querySelector('.bubble');
+    function restart(){
+      // force reflow and restart by toggling a class (we'll toggle animation-play-state)
+      const chars = document.querySelectorAll('.char');
+      chars.forEach((c,idx)=>{
+        c.style.animation = 'none';
+        // small timeout per char so it restarts in a wave
+        setTimeout(()=>{
+          c.style.animation = '';
+        }, 20 + idx*30);
+      });
+    }
+    bubble.addEventListener('click',restart);
+    bubble.addEventListener('keydown',e=>{ if(e.key==='Enter' || e.key===' ') restart(); });
+  </script>
+</body>
+</html>
